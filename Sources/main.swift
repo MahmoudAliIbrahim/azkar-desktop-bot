@@ -140,19 +140,59 @@ enum DailyNotice {
                     ("اللَّهُ أَكْبَرُ", 34, "البخاري ٥٣٦٢"),
                     ("بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", 1, "البخاري ٦٣٢٤")]
         }
-        let opening = routine == .morning
-            ? "اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ"
-            : "اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ"
-        return [(opening, 1, "أبو داود ٥٠٦٨")] + shared
+        return daily(morning: routine == .morning)
     }
 
-    private static let shared: [(text: String, count: Int, source: String)] = [
-        ("اقرأ سورة الإخلاص", 3, "أبو داود ٥٠٨٢"),
-        ("اقرأ سورة الفلق", 3, "أبو داود ٥٠٨٢"),
-        ("اقرأ سورة الناس", 3, "أبو داود ٥٠٨٢"),
-        ("بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ", 3, "أبو داود ٥٠٨٨"),
-        ("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", 100, "مسلم ٢٦٩٢")
-    ]
+    // Follows the morning and evening chapter of Hisn al-Muslim.
+    private static func daily(morning: Bool) -> [(text: String, count: Int, source: String)] {
+        let tahlil = "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ"
+        var items: [(text: String, count: Int, source: String)] = [
+            ("أَعُوذُ بِاللَّهِ مِنَ الشَّيْطَانِ الرَّجِيمِ\nاللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَنْ ذَا الَّذِي يَشْفَعُ عِنْدَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ", 1, "آية الكرسي: البقرة ٢٥٥"),
+            ("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ", 3, "سورة الإخلاص · أبو داود ٥٠٨٢"),
+            ("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِنْ شَرِّ مَا خَلَقَ ۝ وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ", 3, "سورة الفلق · أبو داود ٥٠٨٢"),
+            ("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ", 3, "سورة الناس · أبو داود ٥٠٨٢"),
+            (morning
+                ? "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذَا الْيَوْمِ وَخَيْرَ مَا بَعْدَهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذَا الْيَوْمِ وَشَرِّ مَا بَعْدَهُ، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ"
+                : "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، رَبِّ أَسْأَلُكَ خَيْرَ مَا فِي هَذِهِ اللَّيْلَةِ وَخَيْرَ مَا بَعْدَهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِي هَذِهِ اللَّيْلَةِ وَشَرِّ مَا بَعْدَهَا، رَبِّ أَعُوذُ بِكَ مِنَ الْكَسَلِ وَسُوءِ الْكِبَرِ، رَبِّ أَعُوذُ بِكَ مِنْ عَذَابٍ فِي النَّارِ وَعَذَابٍ فِي الْقَبْرِ", 1, "مسلم ٢٧٢٣"),
+            (morning
+                ? "اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ النُّشُورُ"
+                : "اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ، وَإِلَيْكَ الْمَصِيرُ", 1, "الترمذي ٣٣٩١"),
+            ("اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ", 1, "سيد الاستغفار: البخاري ٦٣٠٦"),
+            ("اللَّهُمَّ إِنِّي \(morning ? "أَصْبَحْتُ" : "أَمْسَيْتُ") أُشْهِدُكَ، وَأُشْهِدُ حَمَلَةَ عَرْشِكَ، وَمَلَائِكَتَكَ، وَجَمِيعَ خَلْقِكَ، أَنَّكَ أَنْتَ اللَّهُ لَا إِلَٰهَ إِلَّا أَنْتَ وَحْدَكَ لَا شَرِيكَ لَكَ، وَأَنَّ مُحَمَّدًا عَبْدُكَ وَرَسُولُكَ", 4, "أبو داود ٥٠٧١"),
+            ("اللَّهُمَّ مَا \(morning ? "أَصْبَحَ" : "أَمْسَى") بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ", 1, "أبو داود ٥٠٧٥"),
+            ("اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَٰهَ إِلَّا أَنْتَ. اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَٰهَ إِلَّا أَنْتَ", 3, "أبو داود ٥٠٩٢"),
+            ("حَسْبِيَ اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ", 7, "أبو داود ٥٠٨١"),
+            ("اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي، اللَّهُمَّ اسْتُرْ عَوْرَاتِي، وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ، وَمِنْ خَلْفِي، وَعَنْ يَمِينِي، وَعَنْ شِمَالِي، وَمِنْ فَوْقِي، وَأَعُوذُ بِعَظَمَتِكَ أَنْ أُغْتَالَ مِنْ تَحْتِي", 1, "أبو داود ٥٠٧٤"),
+            ("اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ، فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا أَنْتَ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي، وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ، وَأَنْ أَقْتَرِفَ عَلَى نَفْسِي سُوءًا، أَوْ أَجُرَّهُ إِلَى مُسْلِمٍ", 1, "الترمذي ٣٣٩٢"),
+            ("بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ", 3, "أبو داود ٥٠٨٨"),
+            ("رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ ﷺ نَبِيًّا", 3, "الترمذي ٣٣٨٩"),
+            ("يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ، أَصْلِحْ لِي شَأْنِي كُلَّهُ، وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ", 1, "الحاكم ١/٥٤٥"),
+            (morning
+                ? "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذَا الْيَوْمِ: فَتْحَهُ، وَنَصْرَهُ، وَنُورَهُ، وَبَرَكَتَهُ، وَهُدَاهُ، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهِ وَشَرِّ مَا بَعْدَهُ"
+                : "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ رَبِّ الْعَالَمِينَ، اللَّهُمَّ إِنِّي أَسْأَلُكَ خَيْرَ هَذِهِ اللَّيْلَةِ: فَتْحَهَا، وَنَصْرَهَا، وَنُورَهَا، وَبَرَكَتَهَا، وَهُدَاهَا، وَأَعُوذُ بِكَ مِنْ شَرِّ مَا فِيهَا وَشَرِّ مَا بَعْدَهَا", 1, "أبو داود ٥٠٨٤"),
+            ("\(morning ? "أَصْبَحْنَا" : "أَمْسَيْنَا") عَلَى فِطْرَةِ الْإِسْلَامِ، وَعَلَى كَلِمَةِ الْإِخْلَاصِ، وَعَلَى دِينِ نَبِيِّنَا مُحَمَّدٍ ﷺ، وَعَلَى مِلَّةِ أَبِينَا إِبْرَاهِيمَ، حَنِيفًا مُسْلِمًا وَمَا كَانَ مِنَ الْمُشْرِكِينَ", 1, "أحمد ١٥٣٦٠"),
+            ("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ", 100, "مسلم ٢٦٩٢"),
+            morning ? (tahlil, 100, "البخاري ٣٢٩٣") : (tahlil, 10, "النسائي، عمل اليوم والليلة ٢٤")
+        ]
+        if morning {
+            items += [
+                ("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ", 3, "مسلم ٢٧٢٦"),
+                ("اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا", 1, "ابن ماجه ٩٢٥"),
+                ("أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ", 100, "مسلم ٢٧٠٢")
+            ]
+        } else {
+            items.append(("أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ", 3, "أحمد ٧٨٩٨"))
+        }
+        items.append(("اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ", 10, "الطبراني · مجمع الزوائد ١٠/١٢٠"))
+        return items
+    }
+}
+
+private extension Optional where Wrapped == DailyNotice {
+    var isSession: Bool {
+        if case .session = self { return true }
+        return false
+    }
 }
 
 struct CompanionOptions: Codable {
@@ -198,6 +238,8 @@ struct ReadingPosition: Codable {
     var routine: String?
     var step = 0
     var count = 0
+    // Guards against resuming on a different dhikr after the list changes.
+    var text: String?
 }
 
 final class ReminderModel: ObservableObject {
@@ -267,6 +309,7 @@ final class ReminderModel: ObservableObject {
             position.routine = routine.rawValue
             position.step = step
             position.count = count
+            position.text = DailyNotice.readings(routine)[step].text
         }
         defaults.set(try? JSONEncoder().encode(position), forKey: "readingPosition")
     }
@@ -287,7 +330,8 @@ final class ReminderModel: ObservableObject {
         seen = saved.seen.union([currentID])
         if let name = saved.routine, let routine = Routine(rawValue: name) {
             let readings = DailyNotice.readings(routine)
-            if readings.indices.contains(saved.step), (0..<readings[saved.step].count).contains(saved.count) {
+            if readings.indices.contains(saved.step), readings[saved.step].text == saved.text,
+               (0..<readings[saved.step].count).contains(saved.count) {
                 notice = .session(routine, saved.step, saved.count)
             }
         }
@@ -300,7 +344,13 @@ final class ReminderModel: ObservableObject {
             updateDailyClock()
         }
     }
-    @Published var notice: DailyNotice? { didSet { savePosition() } }
+    @Published var notice: DailyNotice? {
+        didSet {
+            savePosition()
+            if isBubbleVisible && inSession != oldValue.isSession { onLayoutChange?() }
+        }
+    }
+    private var inSession: Bool { notice.isSession }
     var onCountdown: ((String) -> Void)?
     private var dailyTimer: Timer?
     private var later: (Routine, Date)?
@@ -492,7 +542,7 @@ final class ReminderModel: ObservableObject {
         NSSize(width: companionSide + 16, height: companionSide + 16)
     }
     var bubbleWindowSize: NSSize {
-        NSSize(width: PopupMetrics.width + PopupMetrics.gap + companionSide + 16, height: max(PopupMetrics.maxHeight, companionSide) + 16)
+        NSSize(width: PopupMetrics.width + PopupMetrics.gap + companionSide + 16, height: max(inSession ? PopupMetrics.sessionHeight : PopupMetrics.maxHeight, companionSide) + 16)
     }
 
     init(defaults: UserDefaults = .standard, minuteSeconds: TimeInterval = 60) {
@@ -760,6 +810,7 @@ struct CompanionView: View {
 private enum PopupMetrics {
     static let width: CGFloat = 190
     static let maxHeight: CGFloat = 124
+    static let sessionHeight: CGFloat = 210
     static let gap: CGFloat = 10
 }
 
@@ -809,7 +860,7 @@ struct SpeechBubble: View {
     private var height: CGFloat {
         if model.tasbih { return 102 }
         switch model.notice {
-        case .session: return PopupMetrics.maxHeight
+        case .session: return PopupMetrics.sessionHeight
         case .invite, .finished: return 102
         case .prayer: return 92
         case nil:
@@ -1002,8 +1053,20 @@ struct DailyCard: View {
                 }.font(.system(size: 10))
                 ProgressView(value: (Double(step) + Double(count) / Double(item.count)) / Double(readings.count))
                     .tint(green)
-                Text(item.text).font(.system(size: 14)).minimumScaleFactor(0.68)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                GeometryReader { area in
+                    ScrollView {
+                        Text(item.text).font(.system(size: 14))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.vertical, 8)
+                            .frame(maxWidth: .infinity, minHeight: area.size.height)
+                    }
+                    .id(step)
+                    // Fading the edge shows that longer texts scroll.
+                    .mask(VStack(spacing: 0) {
+                        Color.black
+                        LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: 10)
+                    })
+                }
                 Text(item.source).font(.system(size: 9))
                 HStack {
                     Button(item.count == 1 ? "التالي" : "تكرار \(count)/\(item.count)") { model.countReading() }
