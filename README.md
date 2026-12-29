@@ -20,7 +20,7 @@ bash build.sh
 open Azkar.app
 ```
 
-The little companion floats above other windows across macOS workspaces, including full-screen spaces. Drag it to move it; its position is saved. Its speech bubble appears every five minutes by default and disappears after 30 seconds. Tap **تم** or **×** to dismiss it sooner, or click the companion to open it again. The pause/play button pauses reminders or starts a fresh interval, and **ذكر آخر** shows the next dhikr. The clock button snoozes the next reminder. The companion respects macOS Reduce Motion.
+The little companion floats above other windows across macOS workspaces, including full-screen spaces. Drag it to move it; its position is saved. Its speech bubble appears every five minutes by default and disappears after 30 seconds. Tap **تم** or **×** to dismiss it sooner, or click the companion to open it again. Hover over the companion and click the **×** on its corner to quit Azkar. The pause/play button pauses reminders or starts a fresh interval, and **ذكر آخر** shows the next dhikr. The clock button snoozes the next reminder. The companion respects macOS Reduce Motion.
 
 Use the crescent in the menu bar to open **الإعدادات…**, pause, snooze, or quit. Settings are saved locally:
 
