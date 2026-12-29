@@ -58,7 +58,10 @@ m.dailyTick(morning)
 guard case .invite = m.notice else { fatalError() }
 m.begin(.morning)
 m.dailyTick(times[1])
-for _ in 0..<113 { m.countReading() }
+for _ in 0..<DailyNotice.readings(.morning).reduce(0, { $0 + $1.count }) {
+    guard case .session = m.notice else { fatalError("Finished early") }
+    m.countReading()
+}
 guard case .finished = m.notice else { fatalError() }
 m.complete()
 m.togglePause()
@@ -87,7 +90,7 @@ precondition(m.speechRevision == spokenStep)
 m.countReading(advance: true)
 precondition(m.speechRevision == spokenStep + 1)
 for left in [true, false] {
-    for height in [92.0, 94, 102, 108, 124] {
+    for height in [92.0, 94, 102, 108, 124, 210] {
         let rect = CGRect(x: 0, y: 0, width: 190, height: height)
         let bounds = SpeechOutline(tailOnLeft: left, faceHeight: 52).path(in: rect).boundingRect
         precondition(bounds.minX == (left ? -10 : 0) && bounds.width == 200)
@@ -155,3 +158,25 @@ clean.suppressed = true
 clean.dailyTick(times[0])
 precondition(clean.notice == nil)
 print("Session interruption and suppressed alerts passed")
+
+let dawn = DailyNotice.readings(.morning), dusk = DailyNotice.readings(.evening)
+precondition(dawn.count == 24 && dusk.count == 22)
+precondition(!dawn.contains { $0.text.contains("اللَّيْلَةِ") } && !dusk.contains { $0.text.contains("هَذَا الْيَوْمِ") })
+for list in [dawn, dusk] {
+    precondition(Set(list.map(\.text)).count == list.count)
+    precondition(list.allSatisfy { !$0.text.isEmpty && $0.count > 0 && !$0.source.isEmpty })
+}
+clean.options.resume = true
+clean.begin(.evening)
+clean.countReading(advance: true)
+let sized = clean.bubbleWindowSize.height
+clean.setBubbleVisible(false)
+precondition(sized > clean.bubbleWindowSize.height)
+clean.begin(.evening)
+clean.countReading(advance: true)
+guard case .session(.evening, 1, 0) = ReminderModel(defaults: local).notice else { fatalError("Failed to resume evening") }
+var stale = try! JSONDecoder().decode(ReadingPosition.self, from: local.data(forKey: "readingPosition")!)
+stale.text = nil
+local.set(try! JSONEncoder().encode(stale), forKey: "readingPosition")
+precondition(ReminderModel(defaults: local).notice == nil)
+print("Morning and evening content checks passed")

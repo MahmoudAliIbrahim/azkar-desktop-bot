@@ -2,6 +2,10 @@
 
 A small, offline macOS desktop companion that displays an Arabic dhikr every five minutes.
 
+<img src="docs/demo.gif" width="332" alt="The companion shows a dhikr, then opens the morning adhkar session, scrolls through Ayat al-Kursi, counts repetitions and finishes">
+
+*A shortened morning session.*
+
 ## Install or update
 
 Run `./install.sh` from the project folder. The installer uses the current build or rebuilds it if missing or outdated. It verifies the signature before replacing the app in `~/Applications`. It stops any running copy of Azkar and launches the installed version automatically.
@@ -41,7 +45,7 @@ Open **الإعدادات → الصلاة والأوراد**, select a city and
 
 - Enable prayer alerts to show a menu bar countdown and a bubble at each of the five prayers. Optionally add a 5- or 10-minute advance alert. Alerts use the existing sound setting.
 - Enable morning and evening invitations separately. Choose 5, 15 or 30 minutes after Fajr and after Asr or Maghrib. Invitations can be deferred for ten minutes or skipped.
-- Use **ابدأ الآن** to practice anytime. Each session has a time-specific opening, three surah prompts, a supplication and tasbih. Count each repetition or use **أتممت العدد** when you have already completed the set.
+- Use **ابدأ الآن** to practice anytime. The morning session has 24 adhkar and the evening one 22, following [Hisn al-Muslim](https://www.hisnmuslim.com/api/ar/27.json) with morning or evening wording, repetition counts and a hadith reference for each. Longer texts scroll inside the bubble. Count each repetition or use **أتممت العدد** when you have already completed the set.
 - Automatic alerts are off by default. Quiet hours, snooze, pause and active sessions suppress them. Missed alerts are not replayed. Keep Azkar running and your Mac awake.
 
 Run `./test.sh` for model and schedule checks.
