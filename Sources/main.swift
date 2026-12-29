@@ -769,6 +769,10 @@ struct CompanionView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var floating = false
     @State private var lifted = false
+    @State private var hovering = false
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+
+    private var showsClose: Bool { (hovering || voiceOver) && !model.dragging }
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 0) {
@@ -790,7 +794,11 @@ struct CompanionView: View {
                     withAnimation(.easeInOut(duration: 0.2)) { lifted = false }
                 }
                 .frame(width: model.companionSide, height: model.companionSide)
-                .overlay(CompanionInteraction(model: model))
+                .overlay(CompanionInteraction(model: model, onHover: { hovering = $0 }))
+                .overlay(alignment: model.bubbleOnRight ? .topLeading : .topTrailing) {
+                    if showsClose { CloseButton().transition(.opacity) }
+                }
+                .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: showsClose)
                 .onAppear { floating = true }
             if model.isBubbleVisible && model.bubbleOnRight {
                 Color.clear.frame(width: PopupMetrics.gap, height: 1)
@@ -804,6 +812,23 @@ struct CompanionView: View {
             alignment: .bottomTrailing
         )
         .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+private struct CloseButton: View {
+    var body: some View {
+        Button { NSApp.terminate(nil) } label: {
+            Image(systemName: "xmark")
+                .font(.system(size: 8, weight: .bold))
+                .foregroundColor(ink)
+                .frame(width: 18, height: 18)
+                .background(Circle().fill(bubbleSurface))
+                .overlay(Circle().stroke(green.opacity(0.45), lineWidth: 0.75))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .help("إنهاء أذكار")
+        .accessibilityLabel("إنهاء أذكار")
     }
 }
 
@@ -1179,10 +1204,12 @@ struct DailySettings: View {
 
 struct CompanionInteraction: NSViewRepresentable {
     @ObservedObject var model: ReminderModel
+    var onHover: (Bool) -> Void
 
     func makeNSView(context: Context) -> CompanionMouseView {
         let view = CompanionMouseView()
         view.onClick = { model.tapBot() }
+        view.onHover = onHover
         view.onDrag = { active in
             model.dragging = active
             if !active { model.landing += 1 }
@@ -1209,18 +1236,25 @@ final class CompanionMouseView: NSView {
     var onClick: (() -> Void)?
     var onDrag: ((Bool) -> Void)?
     var hint: (() -> String)?
+    var onHover: ((Bool) -> Void)?
     private var tracking: NSTrackingArea?
 
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        if let tracking { removeTrackingArea(tracking) }
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        // One area is enough: .inVisibleRect keeps it in step with resizes.
+        guard window != nil, tracking == nil else { return }
         let area = NSTrackingArea(rect: bounds, options: [.activeAlways, .mouseEnteredAndExited, .inVisibleRect],
                                   owner: self, userInfo: nil)
         addTrackingArea(area)
         tracking = area
     }
 
-    override func mouseEntered(with event: NSEvent) { toolTip = hint?() }
+    override func mouseEntered(with event: NSEvent) {
+        toolTip = hint?()
+        onHover?(true)
+    }
+
+    override func mouseExited(with event: NSEvent) { onHover?(false) }
     var onMoved: ((NSPoint) -> Void)?
     private var initialMouse = NSPoint.zero
     private var initialOrigin = NSPoint.zero
